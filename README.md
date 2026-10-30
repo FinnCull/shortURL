@@ -20,6 +20,7 @@ A small URL shortening service built with Spring Boot. Submit a long `https://` 
 - Spring Boot 4 (Web MVC, Data JPA, Validation)
 - PostgreSQL 18 (via Docker Compose) with Flyway migrations
 - JUnit 5 / Mockito / MockMvc / Testcontainers for tests
+- Frontend: React 19, TypeScript, Vite, Tailwind CSS, TanStack Query
 
 ## Getting started
 
@@ -42,6 +43,18 @@ docker compose up -d
 The service starts on `http://localhost:8080`. Flyway applies any pending migrations on startup.
 
 To stop the database, run `docker compose down`. Data persists in the `pgdata` volume; `docker compose down -v` wipes it.
+
+### Run the frontend
+
+Requires Node.js 20+. With the backend running:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. See [`frontend/README.md`](frontend/README.md) for details.
 
 ### Run the tests
 
@@ -167,6 +180,8 @@ src/main/java/com/github/finncull/urlshortener/
 ├── dto/                # Request/response records (requests validated)
 ├── exception/          # Domain exceptions
 └── exceptionhandler/   # Maps exceptions to HTTP responses
+
+frontend/               # React + Vite web UI
 ```
 
 ## Roadmap
