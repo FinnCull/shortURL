@@ -63,7 +63,8 @@ public class LinkService {
     public String resolveOriginalUrl(String shortCode){
         Link link = findLink(shortCode);
 
-        if(link.getExpiryDate().isBefore(LocalDateTime.now())){
+        LocalDateTime expiryDate = link.getExpiryDate();
+        if(expiryDate != null && expiryDate.isBefore(LocalDateTime.now())){
             throw new LinkExpiredException(shortCode);
         }
         else{

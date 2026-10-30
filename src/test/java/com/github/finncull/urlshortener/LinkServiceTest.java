@@ -54,6 +54,17 @@ public class LinkServiceTest {
     }
 
     @Test
+    public void resolveOriginalUrl_returnsUrlWhenNoExpiry(){
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        Link permanentLink = new Link("abc123","www.example.com", null);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
+
+        when(repo.findById("abc123")).thenReturn(Optional.of(permanentLink));
+
+        assertEquals("www.example.com", service.resolveOriginalUrl("abc123"));
+    }
+
+    @Test
     public void findLink_returnsExpiredLinkWithoutThrowing(){
         LinkRepository repo = Mockito.mock(LinkRepository.class);
         Link expiredLink = new Link("abc123","www.example.com", LocalDateTime.now().minusDays(1));
