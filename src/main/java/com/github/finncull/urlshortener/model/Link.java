@@ -1,10 +1,11 @@
 package com.github.finncull.urlshortener.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
-import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import org.springframework.data.domain.Persistable;
 
@@ -27,7 +28,9 @@ public class Link implements Persistable<String> {
     }
 
     @Id
+    @Column(length = 10)
     private String shortCode;
+    @Column(length = 2048)
     private String originalUrl;
     private LocalDateTime createdDate;
     private LocalDateTime expiryDate;
