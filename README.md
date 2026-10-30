@@ -46,7 +46,7 @@ To stop the database, run `docker compose down`. Data persists in the `pgdata` v
 
 ### Run the frontend
 
-Requires Node.js 20+. With the backend running:
+Requires Node.js 20.19+ or 22.12+. With the backend running:
 
 ```bash
 cd frontend
