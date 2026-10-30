@@ -39,4 +39,12 @@ public class LinkRepositoryTest {
 
         assertEquals("https://original.example.com", repository.findById("abc123").orElseThrow().getOriginalUrl());
     }
+
+    // Guards the V2 migration: expiry_date must accept NULL for links that never expire
+    @Test
+    public void save_allowsLinkWithNoExpiry(){
+        repository.save(new Link("abc123", "https://original.example.com", null));
+
+        assertNull(repository.findById("abc123").orElseThrow().getExpiryDate());
+    }
 }

@@ -16,8 +16,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDateTime;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -212,5 +214,23 @@ public class LinkControllerTest {
                 .andExpect(jsonPath("$.shortUrl").value("http://localhost:8080/abc1234"))
                 .andExpect(jsonPath("$.originalUrl").value("https://www.example.com"))
                 .andExpect(jsonPath("$.expiryDate").value("2030-01-01T12:00:00"));
+    }
+
+    @Test
+    void create_returns201WithNullExpiryWhenExpiryOmitted() throws Exception {
+        String body = """
+                {
+                   "originalUrl": "https://www.example.com"
+                }
+                """;
+        when(urlService.createLink(eq("https://www.example.com"), isNull()))
+                .thenReturn(new Link("abc1234", "https://www.example.com", null));
+
+        mockMvc.perform(post("/api/links")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.shortCode").value("abc1234"))
+                .andExpect(jsonPath("$.expiryDate").value(nullValue()));
     }
 }

@@ -17,8 +17,8 @@ export class ApiError extends Error {
 
 export interface CreateLinkRequest {
   originalUrl: string
-  /** ISO-8601 local date-time, e.g. 2027-01-01T00:00:00 */
-  expiryDate: string
+  /** ISO-8601 local date-time, e.g. 2027-01-01T00:00:00, or null for a link that never expires */
+  expiryDate: string | null
 }
 
 /** The backend's `LinkResponse`, returned by `POST /api/links`. */
@@ -26,8 +26,8 @@ export interface LinkResponse {
   shortCode: string
   shortUrl: string
   originalUrl: string
-  /** ISO-8601 local date-time */
-  expiryDate: string
+  /** ISO-8601 local date-time, or null for a link that never expires */
+  expiryDate: string | null
 }
 
 /** RFC 9457 Problem Details, the format of every error response. `errors` is only present on validation failures. */
