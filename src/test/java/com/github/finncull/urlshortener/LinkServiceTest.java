@@ -3,9 +3,9 @@ package com.github.finncull.urlshortener;
 import com.github.finncull.urlshortener.exception.InvalidUrlException;
 import com.github.finncull.urlshortener.exception.LinkExpiredException;
 import com.github.finncull.urlshortener.exception.ShortCodeNotFoundException;
-import com.github.finncull.urlshortener.model.URLMapping;
-import com.github.finncull.urlshortener.repository.URLRepository;
-import com.github.finncull.urlshortener.service.URLService;
+import com.github.finncull.urlshortener.model.Link;
+import com.github.finncull.urlshortener.repository.LinkRepository;
+import com.github.finncull.urlshortener.service.LinkService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -23,16 +23,16 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-public class URLServiceTest {
+public class LinkServiceTest {
 
     private static final String APP_DOMAIN = "short.example.com";
 
     @Test
     public void testExpiredLinkException(){
-        URLRepository repo = Mockito.mock(URLRepository.class);
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
         LocalDateTime expiryDate = LocalDateTime.now().minusDays(1);
-        URLMapping expiredMapping = new URLMapping("abc123","www.example.com", expiryDate);
-        URLService service = new URLService(repo, APP_DOMAIN);
+        Link expiredMapping = new Link("abc123","www.example.com", expiryDate);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
 
         when(repo.findById("abc123")).thenReturn(Optional.of(expiredMapping));
 
@@ -43,10 +43,10 @@ public class URLServiceTest {
 
     @Test
     public void findCorrespondingUrl_returnsUrlWhenActive(){
-        URLRepository repo = Mockito.mock(URLRepository.class);
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
         LocalDateTime expiryDate = LocalDateTime.now().plusDays(1);
-        URLMapping activeMapping = new URLMapping("abc123","www.example.com", expiryDate);
-        URLService service = new URLService(repo, APP_DOMAIN);
+        Link activeMapping = new Link("abc123","www.example.com", expiryDate);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
 
         when(repo.findById("abc123")).thenReturn(Optional.of(activeMapping));
 
@@ -55,9 +55,9 @@ public class URLServiceTest {
 
     @Test
     public void findLink_returnsExpiredLinkWithoutThrowing(){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLMapping expiredMapping = new URLMapping("abc123","www.example.com", LocalDateTime.now().minusDays(1));
-        URLService service = new URLService(repo, APP_DOMAIN);
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        Link expiredMapping = new Link("abc123","www.example.com", LocalDateTime.now().minusDays(1));
+        LinkService service = new LinkService(repo, APP_DOMAIN);
 
         when(repo.findById("abc123")).thenReturn(Optional.of(expiredMapping));
 
@@ -66,16 +66,16 @@ public class URLServiceTest {
 
     @Test
     public void findLink_throwsWhenCodeMissing(){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLService service = new URLService(repo, APP_DOMAIN);
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
 
         assertThrows(ShortCodeNotFoundException.class, () -> service.findLink("abc123"));
     }
 
     @Test
     public void findCorrespondingURL_throwsWhenCodeMissing(){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLService service = new URLService(repo, APP_DOMAIN);
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
 
         assertThrows(ShortCodeNotFoundException.class, () -> {
             service.findCorrespondingURL("abc123");
@@ -103,8 +103,8 @@ public class URLServiceTest {
             "http://[fdff:ffff::1]/"        // IPv6 unique local fd..
     })
     public void handleNewShortURLCreation_rejectsPrivateAddresses(String url){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLService service = new URLService(repo, APP_DOMAIN);
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
 
         InvalidUrlException ex = assertThrows(InvalidUrlException.class, () ->
                 service.handleNewShortURLCreation(url, LocalDateTime.now().plusDays(1)));
@@ -125,14 +125,14 @@ public class URLServiceTest {
             "http://[fe00::1]/"             // just above fc00::/7, below link-local
     })
     public void handleNewShortURLCreation_allowsPublicAddresses(String url){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLService service = new URLService(repo, APP_DOMAIN);
-        when(repo.save(any(URLMapping.class))).thenAnswer(inv -> inv.getArgument(0));
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
+        when(repo.save(any(Link.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        URLMapping mapping = service.handleNewShortURLCreation(url, LocalDateTime.now().plusDays(1));
+        Link mapping = service.handleNewShortURLCreation(url, LocalDateTime.now().plusDays(1));
 
         assertEquals(url, mapping.getOriginalUrl());
-        verify(repo).save(any(URLMapping.class));
+        verify(repo).save(any(Link.class));
     }
 
     @ParameterizedTest
@@ -142,8 +142,8 @@ public class URLServiceTest {
             "http://api.short.example.com/abc"
     })
     public void handleNewShortURLCreation_rejectsOwnDomain(String url){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLService service = new URLService(repo, APP_DOMAIN);
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
 
         assertThrows(InvalidUrlException.class, () ->
                 service.handleNewShortURLCreation(url, LocalDateTime.now().plusDays(1)));
@@ -151,8 +151,8 @@ public class URLServiceTest {
 
     @Test
     public void handleNewShortURLCreation_rejectsMalformedUrl(){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLService service = new URLService(repo, APP_DOMAIN);
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
 
         InvalidUrlException ex = assertThrows(InvalidUrlException.class, () ->
                 service.handleNewShortURLCreation("http://exa mple.com", LocalDateTime.now().plusDays(1)));
@@ -161,8 +161,8 @@ public class URLServiceTest {
 
     @Test
     public void handleNewShortURLCreation_rejectsUrlWithoutHost(){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLService service = new URLService(repo, APP_DOMAIN);
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
 
         InvalidUrlException ex = assertThrows(InvalidUrlException.class, () ->
                 service.handleNewShortURLCreation("www.example.com", LocalDateTime.now().plusDays(1)));
@@ -171,27 +171,27 @@ public class URLServiceTest {
 
     @Test
     public void handleNewShortURLCreation_rejectsUnresolvableHost(){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLService service = new URLService(repo, APP_DOMAIN);
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
 
         // .invalid is reserved by RFC 2606 and guaranteed never to resolve
         InvalidUrlException ex = assertThrows(InvalidUrlException.class, () ->
                 service.handleNewShortURLCreation("https://nothing.invalid", LocalDateTime.now().plusDays(1)));
         assertEquals("host does not resolve", ex.getMessage());
-        verify(repo, never()).save(any(URLMapping.class));
+        verify(repo, never()).save(any(Link.class));
     }
 
     @Test
     public void handleNewShortURLCreation_retriesWithNewCodeOnCollision(){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLService service = new URLService(repo, APP_DOMAIN);
-        when(repo.save(any(URLMapping.class)))
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
+        when(repo.save(any(Link.class)))
                 .thenThrow(new DataIntegrityViolationException("duplicate key"))
                 .thenAnswer(inv -> inv.getArgument(0));
 
-        URLMapping mapping = service.handleNewShortURLCreation("http://8.8.8.8/", LocalDateTime.now().plusDays(1));
+        Link mapping = service.handleNewShortURLCreation("http://8.8.8.8/", LocalDateTime.now().plusDays(1));
 
-        ArgumentCaptor<URLMapping> captor = ArgumentCaptor.forClass(URLMapping.class);
+        ArgumentCaptor<Link> captor = ArgumentCaptor.forClass(Link.class);
         verify(repo, times(2)).save(captor.capture());
         assertNotEquals(captor.getAllValues().get(0).getShortCode(), captor.getAllValues().get(1).getShortCode());
         assertEquals(captor.getAllValues().get(1).getShortCode(), mapping.getShortCode());
@@ -199,12 +199,12 @@ public class URLServiceTest {
 
     @Test
     public void handleNewShortURLCreation_givesUpAfterRepeatedCollisions(){
-        URLRepository repo = Mockito.mock(URLRepository.class);
-        URLService service = new URLService(repo, APP_DOMAIN);
-        when(repo.save(any(URLMapping.class))).thenThrow(new DataIntegrityViolationException("duplicate key"));
+        LinkRepository repo = Mockito.mock(LinkRepository.class);
+        LinkService service = new LinkService(repo, APP_DOMAIN);
+        when(repo.save(any(Link.class))).thenThrow(new DataIntegrityViolationException("duplicate key"));
 
         assertThrows(IllegalStateException.class, () ->
                 service.handleNewShortURLCreation("http://8.8.8.8/", LocalDateTime.now().plusDays(1)));
-        verify(repo, times(3)).save(any(URLMapping.class));
+        verify(repo, times(3)).save(any(Link.class));
     }
 }

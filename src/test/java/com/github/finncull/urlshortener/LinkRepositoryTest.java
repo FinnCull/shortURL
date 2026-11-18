@@ -1,7 +1,7 @@
 package com.github.finncull.urlshortener;
 
-import com.github.finncull.urlshortener.model.URLMapping;
-import com.github.finncull.urlshortener.repository.URLRepository;
+import com.github.finncull.urlshortener.model.Link;
+import com.github.finncull.urlshortener.repository.LinkRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,10 +17,10 @@ import static org.junit.jupiter.api.Assertions.*;
 // Not transactional so each save() commits on its own, the same as in the running app
 @DataJpaTest
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-public class URLRepositoryTest {
+public class LinkRepositoryTest {
 
     @Autowired
-    private URLRepository repository;
+    private LinkRepository repository;
 
     @AfterEach
     public void cleanUp(){
@@ -30,10 +30,10 @@ public class URLRepositoryTest {
     @Test
     public void save_doesNotOverwriteExistingShortCode(){
         LocalDateTime expiryDate = LocalDateTime.now().plusDays(1);
-        repository.save(new URLMapping("abc123", "https://original.example.com", expiryDate));
+        repository.save(new Link("abc123", "https://original.example.com", expiryDate));
 
         assertThrows(DataIntegrityViolationException.class, () ->
-                repository.save(new URLMapping("abc123", "https://other.example.com", expiryDate)));
+                repository.save(new Link("abc123", "https://other.example.com", expiryDate)));
 
         assertEquals("https://original.example.com", repository.findById("abc123").orElseThrow().getOriginalUrl());
     }
