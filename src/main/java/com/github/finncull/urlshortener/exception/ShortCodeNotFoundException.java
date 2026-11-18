@@ -4,7 +4,7 @@ public class ShortCodeNotFoundException extends RuntimeException {
     private final String missingCode;
 
     public ShortCodeNotFoundException(String shortCode){
-        super("No mapping found for short code: " + shortCode);
+        super("No link found for short code: " + shortCode);
         this.missingCode = shortCode;
     }
 }

@@ -29,8 +29,8 @@ public class LinkController {
     }
 
     @GetMapping("/{shortCode}")
-    public ResponseEntity<Void> redirectToOriginalURL(@PathVariable String shortCode){
-        String url = service.findCorrespondingURL(shortCode);
+    public ResponseEntity<Void> redirect(@PathVariable String shortCode){
+        String url = service.resolveOriginalUrl(shortCode);
         return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(url)).build();
     }
 
@@ -41,20 +41,20 @@ public class LinkController {
 
     @PostMapping("/api/links")
     public ResponseEntity<LinkResponse> createLink(@Valid @RequestBody CreateLinkRequest request){
-        Link mapping = service.handleNewShortURLCreation(request.originalUrl(), request.expiryDate());
+        Link link = service.createLink(request.originalUrl(), request.expiryDate());
         // Location identifies the created API resource; the short URL people share is in the body.
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{shortCode}")
-                .buildAndExpand(mapping.getShortCode())
+                .buildAndExpand(link.getShortCode())
                 .toUri();
-        return ResponseEntity.created(location).body(toResponse(mapping));
+        return ResponseEntity.created(location).body(toResponse(link));
     }
 
-    private LinkResponse toResponse(Link mapping){
+    private LinkResponse toResponse(Link link){
         return new LinkResponse(
-                mapping.getShortCode(),
-                baseUrl + mapping.getShortCode(),
-                mapping.getOriginalUrl(),
-                mapping.getExpiryDate());
+                link.getShortCode(),
+                baseUrl + link.getShortCode(),
+                link.getOriginalUrl(),
+                link.getExpiryDate());
     }
 }
