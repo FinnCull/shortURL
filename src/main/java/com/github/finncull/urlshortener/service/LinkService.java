@@ -41,12 +41,12 @@ public class LinkService {
         return sb.toString();
     }
 
-    public Link handleNewShortURLCreation(String originalURL, LocalDateTime expiryDate){
-        validateOriginalUrl(originalURL);
+    public Link createLink(String originalUrl, LocalDateTime expiryDate){
+        validateOriginalUrl(originalUrl);
         for (int attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++){
-            Link newURLMapping = new Link(generateShortCode(CODELENGTH), originalURL, expiryDate);
+            Link link = new Link(generateShortCode(CODELENGTH), originalUrl, expiryDate);
             try{
-                return repository.save(newURLMapping);
+                return repository.save(link);
             } catch (DataIntegrityViolationException e){
                 // short code already taken, try another
             }
@@ -60,14 +60,14 @@ public class LinkService {
                 .orElseThrow(() -> new ShortCodeNotFoundException(shortCode));
     }
 
-    public String findCorrespondingURL(String shortCode){
-        Link urlMapping = findLink(shortCode);
+    public String resolveOriginalUrl(String shortCode){
+        Link link = findLink(shortCode);
 
-        if(urlMapping.getExpiryDate().isBefore(LocalDateTime.now())){
+        if(link.getExpiryDate().isBefore(LocalDateTime.now())){
             throw new LinkExpiredException(shortCode);
         }
         else{
-            return urlMapping.getOriginalUrl();
+            return link.getOriginalUrl();
         }
     }
 

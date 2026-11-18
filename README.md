@@ -42,10 +42,10 @@ The service starts on `http://localhost:8080`.
 ```bash
 ./mvnw test                                   # all tests
 ./mvnw test -Dtest=LinkServiceTest            # one class
-./mvnw test -Dtest=LinkServiceTest#findCorrespondingURL_throwsWhenCodeMissing   # one method
+./mvnw test -Dtest=LinkServiceTest#resolveOriginalUrl_throwsWhenCodeMissing   # one method
 ```
 
-> Note: `handleNewShortURLCreation_allowsPublicAddresses` performs real DNS lookups and requires network access.
+> Note: `createLink_allowsPublicAddresses` performs real DNS lookups and requires network access.
 
 ## API
 
@@ -123,7 +123,7 @@ Every error response uses the Problem Details format with `Content-Type: applica
 {
   "title": "Not Found",
   "status": 404,
-  "detail": "No mapping found for short code: aB3dE5fG7h",
+  "detail": "No link found for short code: aB3dE5fG7h",
   "instance": "/aB3dE5fG7h"
 }
 ```

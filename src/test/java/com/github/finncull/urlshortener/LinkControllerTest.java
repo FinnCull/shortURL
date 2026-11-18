@@ -35,7 +35,7 @@ public class LinkControllerTest {
 
     @Test
     void redirect_returns404WhenCodeMissing() throws Exception {
-        when(urlService.findCorrespondingURL("abc123")).thenThrow(new ShortCodeNotFoundException("abc123"));
+        when(urlService.resolveOriginalUrl("abc123")).thenThrow(new ShortCodeNotFoundException("abc123"));
 
         mockMvc.perform(get("/abc123"))
                 .andExpect(status().isNotFound())
@@ -48,7 +48,7 @@ public class LinkControllerTest {
 
     @Test
     void redirect_returns410WhenExpired() throws Exception {
-        when(urlService.findCorrespondingURL("abc123")).thenThrow(new LinkExpiredException("abc123"));
+        when(urlService.resolveOriginalUrl("abc123")).thenThrow(new LinkExpiredException("abc123"));
 
         mockMvc.perform(get("/abc123"))
                 .andExpect(status().isGone())
@@ -59,7 +59,7 @@ public class LinkControllerTest {
 
     @Test
     void redirect_returns302WithLocationWhenActive() throws Exception {
-        when(urlService.findCorrespondingURL("abc123")).thenReturn("https://www.example.com");
+        when(urlService.resolveOriginalUrl("abc123")).thenReturn("https://www.example.com");
 
         mockMvc.perform(get("/abc123"))
                 .andExpect(status().isFound())
@@ -119,7 +119,7 @@ public class LinkControllerTest {
                    "expiryDate": "%s"
                 }
                 """.formatted(tomorrowDate);
-        when(urlService.handleNewShortURLCreation(eq("https://10.0.0.1"), any(LocalDateTime.class)))
+        when(urlService.createLink(eq("https://10.0.0.1"), any(LocalDateTime.class)))
                 .thenThrow(new InvalidUrlException("Url points to a private or internal address"));
 
         mockMvc.perform(post("/api/links")
@@ -179,7 +179,7 @@ public class LinkControllerTest {
                    "expiryDate": "%s"
                 }
                 """.formatted(LocalDateTime.now().plusDays(1));
-        when(urlService.handleNewShortURLCreation(eq("https://www.example.com"), any(LocalDateTime.class)))
+        when(urlService.createLink(eq("https://www.example.com"), any(LocalDateTime.class)))
                 .thenThrow(new IllegalStateException("Could not generate a unique short code after 3 attempts"));
 
         mockMvc.perform(post("/api/links")
@@ -199,7 +199,7 @@ public class LinkControllerTest {
                    "expiryDate": "%s"
                 }
                 """.formatted(expiry);
-        when(urlService.handleNewShortURLCreation(eq("https://www.example.com"), any(LocalDateTime.class)))
+        when(urlService.createLink(eq("https://www.example.com"), any(LocalDateTime.class)))
                 .thenReturn(new Link("abc1234", "https://www.example.com", expiry));
 
         mockMvc.perform(post("/api/links")

@@ -18,9 +18,9 @@ public class Link implements Persistable<String> {
 
     }
 
-    public Link(String shortCode, String originalURL, LocalDateTime expiryDate){
+    public Link(String shortCode, String originalUrl, LocalDateTime expiryDate){
         this.shortCode = shortCode;
-        this.originalUrl = originalURL;
+        this.originalUrl = originalUrl;
         this.expiryDate = expiryDate;
 
         this.createdDate = LocalDateTime.now();
