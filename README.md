@@ -41,8 +41,8 @@ The service starts on `http://localhost:8080`.
 
 ```bash
 ./mvnw test                                   # all tests
-./mvnw test -Dtest=URLServiceTest             # one class
-./mvnw test -Dtest=URLServiceTest#findCorrespondingURL_throwsWhenCodeMissing   # one method
+./mvnw test -Dtest=LinkServiceTest            # one class
+./mvnw test -Dtest=LinkServiceTest#findCorrespondingURL_throwsWhenCodeMissing   # one method
 ```
 
 > Note: `handleNewShortURLCreation_allowsPublicAddresses` performs real DNS lookups and requires network access.
@@ -147,9 +147,9 @@ The H2 console is available at `http://localhost:8080/h2-console` (JDBC URL `jdb
 src/main/java/com/github/finncull/urlshortener/
 ├── controller/         # REST endpoints
 ├── service/            # Short code generation, URL validation, lookup
-├── model/              # URLMapping JPA entity
+├── model/              # Link JPA entity
 ├── repository/         # Spring Data repository
-├── dto/                # Request DTOs with validation
+├── dto/                # Request/response records (requests validated)
 ├── exception/          # Domain exceptions
 └── exceptionhandler/   # Maps exceptions to HTTP responses
 ```

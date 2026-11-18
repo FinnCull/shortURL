@@ -3,8 +3,8 @@ package com.github.finncull.urlshortener.service;
 import com.github.finncull.urlshortener.exception.InvalidUrlException;
 import com.github.finncull.urlshortener.exception.LinkExpiredException;
 import com.github.finncull.urlshortener.exception.ShortCodeNotFoundException;
-import com.github.finncull.urlshortener.model.URLMapping;
-import com.github.finncull.urlshortener.repository.URLRepository;
+import com.github.finncull.urlshortener.model.Link;
+import com.github.finncull.urlshortener.repository.LinkRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -18,15 +18,15 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 
 @Service
-public class URLService {
-    private final URLRepository repository;
+public class LinkService {
+    private final LinkRepository repository;
     private static final int CODELENGTH = 10;
     private static final int MAX_CODE_ATTEMPTS = 3;
     private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private final SecureRandom secureRandom = new SecureRandom();
     private final String appDomain;
 
-    public URLService(URLRepository repository, @Value("${app.domain}") String appDomain){
+    public LinkService(LinkRepository repository, @Value("${app.domain}") String appDomain){
         this.repository = repository;
         this.appDomain = appDomain;
 
@@ -41,10 +41,10 @@ public class URLService {
         return sb.toString();
     }
 
-    public URLMapping handleNewShortURLCreation(String originalURL, LocalDateTime expiryDate){
+    public Link handleNewShortURLCreation(String originalURL, LocalDateTime expiryDate){
         validateOriginalUrl(originalURL);
         for (int attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++){
-            URLMapping newURLMapping = new URLMapping(generateShortCode(CODELENGTH), originalURL, expiryDate);
+            Link newURLMapping = new Link(generateShortCode(CODELENGTH), originalURL, expiryDate);
             try{
                 return repository.save(newURLMapping);
             } catch (DataIntegrityViolationException e){
@@ -55,13 +55,13 @@ public class URLService {
     }
 
     /** Returns the link whether or not it has expired; expiry only matters when following it. */
-    public URLMapping findLink(String shortCode){
+    public Link findLink(String shortCode){
         return repository.findById(shortCode)
                 .orElseThrow(() -> new ShortCodeNotFoundException(shortCode));
     }
 
     public String findCorrespondingURL(String shortCode){
-        URLMapping urlMapping = findLink(shortCode);
+        Link urlMapping = findLink(shortCode);
 
         if(urlMapping.getExpiryDate().isBefore(LocalDateTime.now())){
             throw new LinkExpiredException(shortCode);

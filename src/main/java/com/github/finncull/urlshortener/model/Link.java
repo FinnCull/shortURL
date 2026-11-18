@@ -4,19 +4,21 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
+import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import org.springframework.data.domain.Persistable;
 
 import java.time.LocalDateTime;
 
 @Entity
-public class URLMapping implements Persistable<String> {
+@Table(name = "links")
+public class Link implements Persistable<String> {
 
-    protected URLMapping(){
+    protected Link(){
 
     }
 
-    public URLMapping(String shortCode, String originalURL, LocalDateTime expiryDate){
+    public Link(String shortCode, String originalURL, LocalDateTime expiryDate){
         this.shortCode = shortCode;
         this.originalUrl = originalURL;
         this.expiryDate = expiryDate;

@@ -8,7 +8,7 @@ import org.hibernate.validator.constraints.URL;
 
 import java.time.LocalDateTime;
 
-public record CreateUrlRequest(
+public record CreateLinkRequest(
         @NotBlank @URL( protocol = "https", message =  "must be a valid https:// URL") String originalUrl,
         @Future @NotNull LocalDateTime expiryDate) {
 }

@@ -1,11 +1,11 @@
 package com.github.finncull.urlshortener;
 
-import com.github.finncull.urlshortener.controller.URLController;
+import com.github.finncull.urlshortener.controller.LinkController;
 import com.github.finncull.urlshortener.exception.InvalidUrlException;
 import com.github.finncull.urlshortener.exception.LinkExpiredException;
 import com.github.finncull.urlshortener.exception.ShortCodeNotFoundException;
-import com.github.finncull.urlshortener.model.URLMapping;
-import com.github.finncull.urlshortener.service.URLService;
+import com.github.finncull.urlshortener.model.Link;
+import com.github.finncull.urlshortener.service.LinkService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -24,14 +24,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(URLController.class)
-public class URLControllerTest {
+@WebMvcTest(LinkController.class)
+public class LinkControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
-    private URLService urlService;
+    private LinkService urlService;
 
     @Test
     void redirect_returns404WhenCodeMissing() throws Exception {
@@ -69,7 +69,7 @@ public class URLControllerTest {
     @Test
     void getLink_returns200WithLinkJsonEvenWhenExpired() throws Exception {
         LocalDateTime expired = LocalDateTime.of(2020, 1, 1, 12, 0);
-        when(urlService.findLink("abc1234")).thenReturn(new URLMapping("abc1234", "https://www.example.com", expired));
+        when(urlService.findLink("abc1234")).thenReturn(new Link("abc1234", "https://www.example.com", expired));
 
         mockMvc.perform(get("/api/links/abc1234"))
                 .andExpect(status().isOk())
@@ -200,7 +200,7 @@ public class URLControllerTest {
                 }
                 """.formatted(expiry);
         when(urlService.handleNewShortURLCreation(eq("https://www.example.com"), any(LocalDateTime.class)))
-                .thenReturn(new URLMapping("abc1234", "https://www.example.com", expiry));
+                .thenReturn(new Link("abc1234", "https://www.example.com", expiry));
 
         mockMvc.perform(post("/api/links")
                         .contentType(MediaType.APPLICATION_JSON)

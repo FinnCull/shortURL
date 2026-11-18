@@ -1,9 +1,9 @@
 package com.github.finncull.urlshortener.controller;
 
-import com.github.finncull.urlshortener.dto.CreateUrlRequest;
+import com.github.finncull.urlshortener.dto.CreateLinkRequest;
 import com.github.finncull.urlshortener.dto.LinkResponse;
-import com.github.finncull.urlshortener.model.URLMapping;
-import com.github.finncull.urlshortener.service.URLService;
+import com.github.finncull.urlshortener.model.Link;
+import com.github.finncull.urlshortener.service.LinkService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -18,12 +18,12 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 
 @RestController
-public class URLController {
+public class LinkController {
 
-    private final URLService service;
+    private final LinkService service;
     private final String baseUrl;
 
-    public URLController(URLService service, @Value("${app.base-url}") String baseUrl){
+    public LinkController(LinkService service, @Value("${app.base-url}") String baseUrl){
         this.service = service;
         this.baseUrl = baseUrl;
     }
@@ -40,8 +40,8 @@ public class URLController {
     }
 
     @PostMapping("/api/links")
-    public ResponseEntity<LinkResponse> createLink(@Valid @RequestBody CreateUrlRequest request){
-        URLMapping mapping = service.handleNewShortURLCreation(request.originalUrl(), request.expiryDate());
+    public ResponseEntity<LinkResponse> createLink(@Valid @RequestBody CreateLinkRequest request){
+        Link mapping = service.handleNewShortURLCreation(request.originalUrl(), request.expiryDate());
         // Location identifies the created API resource; the short URL people share is in the body.
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{shortCode}")
@@ -50,7 +50,7 @@ public class URLController {
         return ResponseEntity.created(location).body(toResponse(mapping));
     }
 
-    private LinkResponse toResponse(URLMapping mapping){
+    private LinkResponse toResponse(Link mapping){
         return new LinkResponse(
                 mapping.getShortCode(),
                 baseUrl + mapping.getShortCode(),
