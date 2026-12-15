@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { CalendarClock, Link2, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { ApiError, createShortUrl } from '../lib/api'
+import { ApiError, createLink } from '../lib/api'
 import { addDays, parseTime, toDateInputValue, toLocalDateTime } from '../lib/dates'
 import { cx } from '../lib/cx'
 import { DatePicker } from './DatePicker'
@@ -46,13 +46,13 @@ export function ShortenForm({ onCreated }: Props) {
     })
 
   const mutation = useMutation({
-    mutationFn: createShortUrl,
-    onSuccess: (shortUrl, request) => {
+    mutationFn: createLink,
+    onSuccess: (link) => {
       onCreated({
-        shortUrl,
-        originalUrl: request.originalUrl,
+        shortUrl: link.shortUrl,
+        originalUrl: link.originalUrl,
         createdAt: new Date().toISOString(),
-        expiresAt: new Date(request.expiryDate).toISOString(),
+        expiresAt: new Date(link.expiryDate).toISOString(),
       })
       setUrl('')
       setErrors({})

@@ -8,7 +8,7 @@ export default defineConfig({
   server: {
     // Forward API calls to the Spring Boot backend so no CORS config is needed in dev
     proxy: {
-      '/createURL': 'http://localhost:8080',
+      '/api': 'http://localhost:8080',
     },
   },
 })
