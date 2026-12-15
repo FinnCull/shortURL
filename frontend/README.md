@@ -11,7 +11,7 @@ npm install
 npm run dev      # http://localhost:5173
 ```
 
-Vite proxies `/createURL` to `http://localhost:8080` (see `vite.config.ts`), so no CORS setup is needed.
+Vite proxies `/api` requests to `http://localhost:8080` (see `vite.config.ts`), so no CORS setup is needed.
 
 ## Scripts
 
