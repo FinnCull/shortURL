@@ -2,7 +2,6 @@ package com.github.finncull.urlshortener.dto;
 
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import org.hibernate.validator.constraints.URL;
 
 import java.time.LocalDateTime;
